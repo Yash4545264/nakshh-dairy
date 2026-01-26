@@ -37,7 +37,7 @@ export default function About() {
                         className="flex-1 flex justify-center items-center w-full"
                     >
                         {/* Video Container - 9:16 Aspect Ratio */}
-                        <div className="relative z-10 w-full max-w-[320px] aspect-[9/16] bg-black rounded-2xl overflow-hidden shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] hover:shadow-2xl border-4 border-white rotate-2 hover:rotate-0 transition-all duration-500">
+                        <div className="relative z-10 w-full max-w-[320px] aspect-[9/16] bg-black rounded-2xl overflow-hidden shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] hover:shadow-2xl border-4 border-white transition-all duration-500">
                             <iframe
                                 src="https://www.instagram.com/reel/DSps6NcD8pK/embed"
                                 className="absolute inset-0 w-full h-full object-cover"

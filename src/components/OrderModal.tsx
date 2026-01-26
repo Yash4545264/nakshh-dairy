@@ -31,7 +31,7 @@ export default function OrderModal({ isOpen, onClose, product }: OrderModalProps
     });
 
     // GOOGLE SHEET WEB APP URL
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz77IGiE8JpNyoj3nnZHEUTfVTwV3KMMTjWEKihITqR1gbONozGNZOuwYwI9zlULlVV/exec';
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxkNeda9Lt62QMkjWk-Hh3d57miYKco1SqbqEbctRE7d4waRWUHwk1L1ld7X1nonppgrg/exec';
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -63,11 +63,6 @@ export default function OrderModal({ isOpen, onClose, product }: OrderModalProps
             await new Promise(resolve => setTimeout(resolve, 1000));
 
             setStatus('success');
-            setTimeout(() => {
-                onClose();
-                setStatus('idle');
-                setFormData({ name: '', phone: '', address: '', quantity: 1 });
-            }, 3000);
             setTimeout(() => {
                 onClose();
                 setStatus('idle');
