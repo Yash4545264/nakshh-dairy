@@ -1,0 +1,3 @@
+[functions.activate-admin]
+# This pre-login function authenticates each setup token itself.
+verify_jwt = false
