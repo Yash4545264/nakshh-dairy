@@ -11,7 +11,7 @@ export default function Hero() {
   return (
     <section className="hero" id="home">
       <div className="scene">
-        <Image src="/assets/sonai.webp" alt="" fill preload unoptimized />
+        <Image src="/assets/embroidery.webp" alt={language === "mr" ? "भरतकामातील शेतकरी, म्हैस, किटली आणि गवत" : "Embroidered farmer with a buffalo and milk kettle in the grass"} fill preload unoptimized />
       </div>
       <div className="wrap intro">
         <span className="kicker"><MapPin size={17}/>{t('location')}</span>
@@ -26,9 +26,6 @@ export default function Hero() {
           <a className="tourLink" href="#tour"><span><Play fill="currentColor" size={14}/></span>{t('tourTitle')}</a>
         </div>
       </div>
-      <svg className="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="white" d="M0 24 C330 105 530 0 846 38 S1230 74 1440 12 V80 H0Z"/>
-      </svg>
     </section>
   );
 }

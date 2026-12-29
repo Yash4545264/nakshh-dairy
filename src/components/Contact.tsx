@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowUp, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUp, MessageCircle, Phone, LockKeyhole } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function Contact() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <footer id="contact">
       <div className="wrap split">
@@ -19,7 +19,7 @@ export default function Contact() {
         </div>
         <iframe loading="lazy" title={t('map')} src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15026.173663673528!2d74.8399429!3d19.3856622!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bdc99949b7e1dd9%3A0x1e704e2289a19a7b!2sNAKSHH%20DAIRY%20FARMS!5e1!3m2!1sen!2sin!4v1716987654321!5m2!1sen!2sin" allowFullScreen/>
       </div>
-      <div className="wrap end">Naksh³ Dairy Farms <a href="#home" aria-label={t('top')} className="icon"><ArrowUp/></a></div>
+      <div className="wrap end"><span>Naksh³ Dairy Farms</span><a className="admin-link" href="/admin"><LockKeyhole size={15}/>{language === 'mr' ? 'प्रशासक प्रवेश' : 'Admin login'}</a><a href="#home" aria-label={t('top')} className="icon"><ArrowUp/></a></div>
     </footer>
   );
 }

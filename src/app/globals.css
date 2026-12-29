@@ -31,20 +31,33 @@ nav a:hover,.language:hover,.tourLink:hover {color:var(--green);text-decoration:
 .language {gap:7px}
 .actions {gap:24px}
 .btn {display:inline-flex;justify-content:center;background:var(--green);color:white;border-radius:40px;
-  padding:0 25px;min-height:52px;box-shadow:0 5px 14px #154d3021,inset 0 -2px 0 #0001;
+  outline:1px dashed #ffffff75;outline-offset:-5px;padding:0 25px;min-height:52px;box-shadow:0 5px 14px #154d3021,inset 0 -2px 0 #0001;
   transition:background .2s,transform .2s}
+.btn:focus-visible {outline:3px solid #519447;outline-offset:4px}
 .btn:hover {background:var(--forest);transform:translateY(-2px)}
 .btn:active {transform:translateY(1px)}
 .bar .btn {min-height:44px;gap:9px;padding:0 21px;font-size:14px}
 .icon,.tourLink span {height:44px;width:44px;border-radius:50%;display:grid;place-items:center;border:1px solid #1c623a55;flex:none}
 .icon:not(:disabled):hover,.tourLink:hover span {background:var(--mist);color:var(--green)}
 .menu {display:none}
-.hero {position:relative;isolation:isolate;background:#f8fcf5;overflow:hidden;display:grid;min-height:clamp(530px,44vw,770px)}
-.scene {position:absolute;inset:0 0 0 auto;width:67%;z-index:-1;
-  mask-image:linear-gradient(90deg,transparent,#0001 8%,#0009 27%,black 45%)}
-.scene img {object-fit:cover;object-position:55% 40%}
-.wave {position:absolute;bottom:-1px;width:100%;height:10%;pointer-events:none}
-.intro {padding-block:62px 86px}
+/* Ivory weave, stitched borders and the illustrated farm panel. */
+.hero,.story {background-color:#fcfbf3;
+  background-image:repeating-linear-gradient(0deg,#9f8e5309 0 1px,transparent 1px 3px),
+                   repeating-linear-gradient(90deg,#746c4309 0 1px,transparent 1px 3px)}
+.hero {position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(470px,43vw,665px)}
+.hero:before,.hero:after,.story:before,.story:after {content:"";position:absolute;inset:0 0 auto;height:17px;
+  background:linear-gradient(45deg,transparent 39%,#4c7d55 40% 52%,transparent 53%) 0 50% / 12px 10px repeat-x,
+    linear-gradient(-45deg,transparent 39%,#4c7d55 40% 52%,transparent 53%) 0 50% / 12px 10px repeat-x;
+  border-block:1px dashed #71936b;opacity:.78;pointer-events:none}
+.hero:after,.story:after {inset:auto 0 0}
+.scene {position:absolute;right:max(3%,(100vw - 1360px)/2);width:min(54%,790px);aspect-ratio:1.5;
+  z-index:-1;mix-blend-mode:multiply;filter:saturate(.88) hue-rotate(12deg) brightness(1.08)}
+.scene img {object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 4% 96%,transparent),
+  linear-gradient(0deg,transparent,#000 4% 96%,transparent);mask-composite:intersect}
+.intro {padding-block:68px}
+.admin-link {display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:14px;min-height:44px}
+.end {flex-wrap:wrap}
+.end a:hover {text-decoration:underline}
 .kicker {font-weight:700;letter-spacing:2.3px;font-size:12px;text-transform:uppercase;gap:8px;color:var(--green)}
 h1,h2,h3,blockquote {font-family:Georgia,'Times New Roman',serif}
 h1 {font-size:clamp(74px,7.45vw,126px);letter-spacing:-.06em;line-height:.99;font-weight:bold;margin:24px 0 32px}
@@ -62,7 +75,7 @@ h1 svg {position:absolute;left:2%;bottom:-4%;width:100%;height:13%;color:#87b64b
 :lang(mr) .intro p {max-width:44%}
 .catalog {padding:44px 0 100px;text-align:center}
 .ornament {display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;color:var(--green)}
-.ornament:before,.ornament:after {content:"";width:48px;height:1px;background:#abc5a6}
+.ornament:before,.ornament:after {content:"";width:54px;border-top:2px dashed #81a57a}
 h2 {font-size:clamp(38px,3.9vw,66px);line-height:1.1;font-weight:bold;letter-spacing:-.045em}
 .gridProducts {display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px;text-align:left}
 article {perspective:980px}
@@ -74,7 +87,7 @@ article {perspective:980px}
 h3 {font-size:27px;letter-spacing:-.03em;line-height:1.2;font-weight:bold}
 .card h3 {margin:22px 12px 8px}
 .card p {margin:0 12px 18px;color:var(--muted);font-size:15px;flex:1}
-.buy {padding:14px 0 8px;margin:0 12px;color:var(--green);border-top:1px solid var(--border)}
+.buy {padding:14px 0 8px;margin:0 12px;color:var(--green);border-top:1px dashed #86a78c}
 .buy:hover {text-decoration:underline}
 .buy:after {content:"";position:absolute;inset:0;border-radius:24px}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -82,7 +95,7 @@ h3 {font-size:27px;letter-spacing:-.03em;line-height:1.2;font-weight:bold}
   article:hover .productImage {transform:translateZ(20px)}
   .productImage {transition:transform .25s}
 }
-.story {background:var(--mist)}
+.story {position:relative}
 .split {display:grid;grid-template-columns: 4fr 5fr;align-items:center;gap:8%;padding:84px 0}
 .story img {mix-blend-mode:multiply;border-radius:50%;box-shadow:0 20px 50px #203f2115}
 .split p {margin:20px 0;color:var(--muted);font-size:17px}
@@ -99,7 +112,8 @@ footer {background:var(--forest);color:white}
 footer .split p {color:#dbe8dc}
 .phone {margin:6px 0 24px}
 footer .btn {background:white;color:var(--forest)}
-footer .btn:hover {background:#e3f3d8}
+footer .btn:focus-visible {outline:3px solid #519447;outline-offset:4px}
+.btn:hover {background:#e3f3d8}
 iframe {width:100%;height:290px;border:0;border-radius:22px;background:#ffffff14}
 .end {border-top:1px solid #fff4;padding:22px 0}
 .end .icon {border-color:#fff6}
@@ -131,8 +145,8 @@ dialog small {display:block;margin-block:8px}
   nav {display:none;position:absolute;inset:100% 0 auto;background:white;box-shadow:0 15px 25px #152f2018;padding:12px 5%}
   nav.open {display:grid;gap:0}
   .gridProducts {grid-template-columns:repeat(2,1fr);gap:22px}
-  .scene {width:63%}
-  .hero {min-height:470px}
+  .scene {width:52%;right:1%}
+  .hero {min-height:420px}
   h1 {font-size:7.7vw}
   .intro .actions {gap:16px}
   .intro .btn {padding-inline:20px;gap:10px}
@@ -150,7 +164,7 @@ dialog small {display:block;margin-block:8px}
   .bar .btn {width:44px;padding:0}
   .bar .btn span {display:none}
   .hero {display:flex;flex-direction:column;min-height:0}
-  .intro {text-align:center;padding:38px 0 0}
+  .intro {text-align:center;padding:48px 0 0}
   .kicker,.intro .actions {justify-content:center}
   .kicker {font-size:10px;letter-spacing:1.6px}
   h1 {font-size:clamp(48px,13.8vw,80px);line-height:1;margin:15px 0 22px}
@@ -159,10 +173,7 @@ dialog small {display:block;margin-block:8px}
   .intro .actions {margin-top:20px;gap:20px}
   .intro .btn,.tourLink {font-size:14px}
   .intro .btn {min-height:46px;padding-inline:18px}
-  .scene {position:relative;order:2;width:100%;aspect-ratio:1.45;margin-top:6px;
-    mask-image:linear-gradient(180deg,transparent,black 15%)}
-  .scene img {object-position:56% top}
-  .wave {height:36px}
+  .scene {position:relative;order:2;right:auto;width:min(97%,530px);margin:22px auto 38px}
   .catalog {padding:32px 0 52px}
   .gridProducts {margin-top:26px;gap:16px}
   .split {grid-template-columns:1fr;gap:34px;padding:52px 0}

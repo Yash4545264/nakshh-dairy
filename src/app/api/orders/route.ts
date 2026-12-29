@@ -1,8 +1,6 @@
 import { products, validateContact } from '@/lib/order';
 
-// Public guest checkout key. No elevated keys or user session are needed.
-const url = process.env.SUPABASE_URL || 'https://ypgrgjffoipfmierburr.supabase.co';
-const key = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_h57BP9g2I8usPFWDycpigg_GQrhafkk';
+import {url,key} from '@/lib/supabase';
 const fail = (status: number) => Response.json({error: 'Order not confirmed'}, {status});
 
 export async function POST(request: Request) {

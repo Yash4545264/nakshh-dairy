@@ -31,3 +31,23 @@ verify phone ownership. Consider bot protection before advertising widely.
 
 Run `supabase/tests/checkout.sql` in a development SQL session to exercise
 guest privileges, retries and validation inside a transaction that rolls back.
+
+## Daily orders
+
+Open `/admin` or use the footer link. The dashboard reloads every minute
+while visible, with a manual refresh button. Dates follow Asia/Kolkata.
+Only today's orders are visible. Confirming a delivery moves a new or
+confirmed order to `delivered`. Prior dates require the Supabase dashboard.
+
+Deploy the migrations in order and deploy the `activate-admin` Edge Function.
+Its pre-login handler authenticates a 32-byte random invitation token, looks
+up its SHA-256 hex digest via a service-only RPC and binds the new account
+on first login. The email is chosen from the private invitation record.
+Only the public URL and publishable key belong in the Next.js app.
+
+For new staff, create a unique 64-character lowercase hex token with a
+cryptographically secure generator. Store only the digest of its ASCII text
+and the lowercase email in `private.dairy_admins`. Send the individual URL
+`/admin#setup=<token>` privately. Unused invitations expire after 48 hours.
+Do not commit links, addresses or passwords. Remove the membership row to
+revoke access. Account creation by itself does not grant access to orders.
