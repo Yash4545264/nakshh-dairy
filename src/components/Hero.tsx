@@ -1,57 +1,34 @@
 'use client';
 
-import React from 'react';
+import Image from 'next/image';
+import { ArrowRight, MapPin, Play } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { motion } from 'framer-motion';
 
 export default function Hero() {
-    const { t } = useLanguage();
-
-    return (
-        <section className="relative h-screen w-full overflow-hidden">
-            {/* Video Background */}
-            {/* Image Background */}
-            <div className="absolute inset-0 w-full h-full">
-                <img
-                    src="/assets/hero-bg-sketch.jpg"
-                    alt="Farm Sketch Background"
-                    className="object-cover w-full h-full"
-                />
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-black/40" />
-            </div>
-
-            {/* Content */}
-            <div className="relative h-full flex flex-col items-center justify-center text-center px-4 max-w-5xl mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1 }}
-                    className="flex flex-col items-center"
-                >
-                    <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)] tracking-tight">
-                        {t('heroTitle')}
-                    </h1>
-
-                    <div className="h-1 w-24 bg-green-500 rounded-full mb-6 shadow-lg" />
-
-                    <p className="text-2xl md:text-3xl text-white font-medium drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-wide max-w-3xl leading-relaxed">
-                        {t('heroSubtitle')}
-                    </p>
-                </motion.div>
-
-                {/* Scroll Indicator */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1, duration: 1 }}
-                    className="absolute bottom-10 animate-bounce"
-                >
-                    <div className="w-6 h-10 border-2 border-white rounded-full flex justify-center pt-2">
-                        <div className="w-1 h-2 bg-white rounded-full" />
-                    </div>
-                </motion.div>
-            </div>
-        </section>
-    );
+  const { language, t } = useLanguage();
+  const title = t('heroTitle').split(' ');
+  const firstLine = title.splice(0, language === 'en' ? 2 : 1).join(' ');
+  return (
+    <section className="hero" id="home">
+      <div className="scene">
+        <Image src="/assets/sonai.webp" alt="" fill preload unoptimized />
+      </div>
+      <div className="wrap intro">
+        <span className="kicker"><MapPin size={17}/>{t('location')}</span>
+        <h1>{firstLine}<br/><em>{title.join(' ')}
+          <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 15 Q132 -11 297 11 Q303 14 294 14 Q152 4 4 18Z" fill="currentColor"/>
+          </svg>
+        </em></h1>
+        <p>{t('heroSubtitle')}</p>
+        <div className="actions">
+          <a className="btn" href="#products">{t('productsTitle')}<ArrowRight size={19}/></a>
+          <a className="tourLink" href="#tour"><span><Play fill="currentColor" size={14}/></span>{t('tourTitle')}</a>
+        </div>
+      </div>
+      <svg className="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="white" d="M0 24 C330 105 530 0 846 38 S1230 74 1440 12 V80 H0Z"/>
+      </svg>
+    </section>
+  );
 }
