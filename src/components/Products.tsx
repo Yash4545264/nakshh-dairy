@@ -1,94 +1,45 @@
 'use client';
 
-import React from 'react';
+import { useState, type PointerEvent } from 'react';
 import Image from 'next/image';
+import { ArrowUpRight, Sprout } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { motion } from 'framer-motion';
+import { products, type Product } from '@/lib/order';
 import OrderModal from './OrderModal';
 
+function tilt(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty('--rx', (0.5 - (event.clientY - rect.top) / rect.height) * 12 + 'deg');
+  card.style.setProperty('--ry', ((event.clientX - rect.left) / rect.width - 0.5) * 14 + 'deg');
+}
+
 export default function Products() {
-    const { t } = useLanguage();
-    const [selectedProduct, setSelectedProduct] = React.useState<any>(null);
-    const [isModalOpen, setIsModalOpen] = React.useState(false);
-
-    const products = [
-        {
-            id: 1,
-            name: t('milk'),
-            image: '/assets/product-milk.jpg',
-            description: t('milkDesc'),
-        },
-        {
-            id: 2,
-            name: t('ghee'),
-            image: '/assets/product-ghee.jpg',
-            description: t('gheeDesc'),
-        },
-        {
-            id: 3,
-            name: t('dahi'),
-            image: '/assets/product-dahi.jpg',
-            description: t('dahiDesc'),
-        },
-        {
-            id: 4,
-            name: t('lassi'),
-            image: '/assets/product-lassi.jpg',
-            description: t('lassiDesc'),
-        },
-    ];
-
-    const handleOrderClick = (product: any) => {
-        setSelectedProduct(product);
-        setIsModalOpen(true);
-    };
-
-    return (
-        <section id="products" className="py-20 bg-white">
-            <div className="container mx-auto px-4">
-                <h2 className="text-3xl md:text-4xl font-bold text-center text-green-900 mb-12">
-                    {t('productsTitle')}
-                </h2>
-
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
-                    {products.map((product, index) => (
-                        <motion.div
-                            key={product.id}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.2, duration: 0.5 }}
-                            whileHover={{ y: -10 }}
-                            className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 group"
-                        >
-                            <div className="relative h-64 w-full overflow-hidden">
-                                <Image
-                                    src={product.image}
-                                    alt={product.name}
-                                    fill
-                                    className="object-cover group-hover:scale-110 transition-transform duration-500"
-                                />
-                            </div>
-                            <div className="p-6">
-                                <h3 className="text-2xl font-bold text-gray-800 mb-2">{product.name}</h3>
-                                <p className="text-gray-600 mb-4">{product.description}</p>
-                                <button
-                                    onClick={() => handleOrderClick(product)}
-                                    className="w-full py-3 bg-green-700 text-white rounded-lg font-semibold hover:bg-green-800 transition-colors"
-                                >
-                                    {t('orderNow')}
-                                </button>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
+  const { t } = useLanguage();
+  const [selected, select] = useState<Product | null>(null);
+  return (
+    <section id="products" className="wrap catalog">
+      <div className="ornament"><Sprout size={26}/></div>
+      <h2>{t('productsTitle')}</h2>
+      <div className="gridProducts">
+        {products.map(key => (
+          <article key={key} onPointerMove={tilt}>
+            <div className="card">
+              <div className="productImage">
+                <Image src={'/assets/product-' + key + '.jpg'} alt="" fill
+                  sizes="(max-width:560px) 90vw, (max-width:950px) 44vw, 23vw" />
+              </div>
+              <h3>{t(key)}</h3>
+              <p>{t(`${key}Desc`)}</p>
+              <button className="buy" onClick={() => select(key)} aria-label={t('orderNow') + ' · ' + t(key)}>
+                {t('orderNow')}<ArrowUpRight size={19}/>
+              </button>
             </div>
-
-            <OrderModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                product={selectedProduct}
-            />
-        </section>
-    );
+          </article>
+        ))}
+      </div>
+      {selected && <OrderModal product={selected} onClose={() => select(null)} />}
+    </section>
+  );
 }

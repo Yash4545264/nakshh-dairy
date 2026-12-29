@@ -7,13 +7,25 @@ type Language = 'en' | 'mr';
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  t: (key: keyof typeof translations.en) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const translations = {
   en: {
+    home: "Home", menu: "Menu", close: "Close", watch: "Watch on Instagram",
+    location: "Sonai, Maharashtra", farmAddress: "Mula Karkhana, Naksh³ Dairy, Sonai, Maharashtra 414105",
+    previous: "Previous photo", next: "Next photo", field: "Green fields in the morning",
+    palms: "Sunset over the farm", herd: "Our herd in the cattle shed",
+    increase: "Increase quantity", decrease: "Decrease quantity", reference: "Order reference",
+    invalidPhone: "Enter a 10-digit Indian mobile number.",
+    invalidAddress: "Include your street or village and a 6-digit PIN code.",
+    invalidName: "Please enter your full name.",
+    pending: "We couldn’t verify your order. Retry or contact us with this reference.",
+    unavailable: "Online ordering is unavailable. Please order on WhatsApp.",
+    limited: "Too many requests. Please wait a few minutes or contact us.",
+    map: "Map of Naksh³ Dairy Farms", top: "Back to top",
     heroTitle: "Purity You Can Trust",
     heroSubtitle: "Nature's best, delivered fresh",
     aboutTitle: "Our Story",
@@ -48,6 +60,18 @@ export const translations = {
     orderError: "Something went wrong. Please try again or contact us on WhatsApp.",
   },
   mr: {
+    home: "मुखपृष्ठ", menu: "मेनू", close: "बंद करा", watch: "इन्स्टाग्रामवर पहा",
+    location: "सोनई, महाराष्ट्र", farmAddress: "मुळा कारखाना, नक्ष डेअरी, सोनई, महाराष्ट्र ४१४१०५",
+    previous: "मागील फोटो", next: "पुढील फोटो", field: "सकाळची हिरवीगार शेते",
+    palms: "फार्मवरील सूर्यास्त", herd: "गोठ्यातील आमची जनावरे",
+    increase: "प्रमाण वाढवा", decrease: "प्रमाण कमी करा", reference: "ऑर्डर क्रमांक",
+    invalidPhone: "१० अंकी भारतीय मोबाईल क्रमांक द्या.",
+    invalidAddress: "रस्ता किंवा गाव आणि ६ अंकी पिनकोड द्या.",
+    invalidName: "कृपया पूर्ण नाव द्या.",
+    pending: "ऑर्डरची खात्री झाली नाही. पुन्हा प्रयत्न करा किंवा या क्रमांकासह संपर्क साधा.",
+    unavailable: "सध्या ऑनलाइन ऑर्डर करता येत नाही. कृपया व्हॉट्सॲपवर ऑर्डर करा.",
+    limited: "कृपया काही मिनिटांनी प्रयत्न करा किंवा संपर्क साधा.",
+    map: "नक्ष डेअरी फार्म्सचा नकाशा", top: "वर जा",
     heroTitle: "विश्वासाची परंपरा",
     heroSubtitle: "निसर्गाची देणगी, आपुलकीची सेवा",
     aboutTitle: "आमचा प्रवास",
@@ -86,8 +110,11 @@ export const translations = {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>('en');
 
-  const t = (key: string) => {
-    // @ts-ignore
+  React.useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const t = (key: keyof typeof translations.en) => {
     return translations[language][key] || key;
   };
 

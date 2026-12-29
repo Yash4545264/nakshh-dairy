@@ -7,13 +7,15 @@ import Contact from "@/components/Contact";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white">
+    <>
       <Navbar />
-      <Hero />
-      <About />
-      <VideoTour />
-      <Products />
+      <main>
+        <Hero />
+        <Products />
+        <About />
+        <VideoTour />
+      </main>
       <Contact />
-    </main>
+    </>
   );
 }

@@ -1,220 +1,91 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CheckCircle, LoaderCircle, Minus, Plus, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { normalizeDigits, normalizePhone, validateContact, type Product } from '@/lib/order';
 
-interface Product {
-    id: number;
-    name: string;
-    image: string;
-}
+export default function OrderModal({product, onClose}: {product: Product; onClose: () => void}) {
+  const { t } = useLanguage();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Parameters<typeof t>[0]>();
+  const [saved, setSaved] = useState(false);
+  const attempt = useRef({id: '', payload: ''});
 
-interface OrderModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    product: Product | null;
-}
+  useEffect(() => {
+    const modal = dialog.current!;
+    modal.showModal();
+    return () => modal.close();
+  }, []);
 
-export default function OrderModal({ isOpen, onClose, product }: OrderModalProps) {
-    const { t } = useLanguage();
-    const [loading, setLoading] = useState(false);
-    const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get('name')).trim();
+    const phone = normalizePhone(String(data.get('phone')));
+    const address = normalizeDigits(String(data.get('address')).trim());
+    const invalid = validateContact(name, phone, address);
+    setError(invalid);
+    if (invalid) return;
 
-    // Form State
-    const [formData, setFormData] = useState({
-        name: '',
-        phone: '',
-        address: '',
-        quantity: 1
-    });
+    setBusy(true);
+    try {
+      const order = {name, phone, address, product, quantity};
+      const payload = JSON.stringify(order);
+      if (attempt.current.payload !== payload) attempt.current = {id: crypto.randomUUID(), payload};
+      const id = attempt.current.id;
+      const response = await fetch('/api/orders', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({id, ...order}), signal: AbortSignal.timeout(15000)
+      });
+      if (response.ok && (await response.json()).id === id) setSaved(true);
+      else if (response.status === 503) setError('unavailable');
+      else if (response.status === 429) setError('limited');
+      else setError('pending');
+    } catch {
+      setError('pending');
+    } finally {
+      setBusy(false);
+    }
+  }
 
-    // GOOGLE SHEET WEB APP URL
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxkNeda9Lt62QMkjWk-Hh3d57miYKco1SqbqEbctRE7d4waRWUHwk1L1ld7X1nonppgrg/exec';
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!product) return;
-
-        setLoading(true);
-        setStatus('idle');
-
-        try {
-            // Create URL Search Params (Standard Form Encoding)
-            const params = new URLSearchParams();
-            params.append('name', formData.name);
-            params.append('phone', formData.phone);
-            params.append('address', formData.address);
-            params.append('product', product.name);
-            params.append('quantity', formData.quantity.toString());
-            params.append('timestamp', new Date().toISOString());
-
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: params.toString()
-            });
-
-            // Simulate delay for better UX as no-cors doesn't return response
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            setStatus('success');
-            setTimeout(() => {
-                onClose();
-                setStatus('idle');
-                setFormData({ name: '', phone: '', address: '', quantity: 1 });
-            }, 3000);
-
-        } catch (error) {
-            console.error('Order Error:', error);
-            setStatus('error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    if (!isOpen || !product) return null;
-
-    return (
-        <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-                {/* Backdrop */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={onClose}
-                    className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-                />
-
-                {/* Modal */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="relative bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
-                >
-                    {/* Close Button */}
-                    <button
-                        onClick={onClose}
-                        className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
-                    >
-                        <X size={24} />
-                    </button>
-
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">{t('orderTitle')}</h3>
-                    <p className="text-gray-600 mb-6 font-medium">
-                        Product: <span className="text-green-700">{product.name}</span>
-                    </p>
-
-                    {status === 'success' ? (
-                        <div className="text-center py-8">
-                            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <CheckCircle className="text-green-600 w-10 h-10" />
-                            </div>
-                            <h4 className="text-xl font-bold text-gray-900 mb-2">Thank You!</h4>
-                            <p className="text-gray-600">{t('orderSuccess')}</p>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            {/* Name */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('nameLabel')} *
-                                </label>
-                                <input
-                                    required
-                                    type="text"
-                                    value={formData.name}
-                                    onChange={e => setFormData({ ...formData, name: e.target.value })}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-green-500 focus:ring-2 focus:ring-green-200 outline-none transition-all"
-                                    placeholder="John Doe"
-                                />
-                            </div>
-
-                            {/* Phone */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('phoneLabel')} *
-                                </label>
-                                <input
-                                    required
-                                    type="tel"
-                                    value={formData.phone}
-                                    onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-green-500 focus:ring-2 focus:ring-green-200 outline-none transition-all"
-                                    placeholder="+91 98765 43210"
-                                />
-                            </div>
-
-                            {/* Quantity */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('quantityLabel')}
-                                </label>
-                                <div className="flex items-center gap-4">
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormData({ ...formData, quantity: Math.max(1, formData.quantity - 1) })}
-                                        className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-gray-200 font-bold text-lg"
-                                    >
-                                        -
-                                    </button>
-                                    <span className="text-xl font-bold text-gray-900 w-8 text-center">{formData.quantity}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormData({ ...formData, quantity: formData.quantity + 1 })}
-                                        className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-green-700 hover:bg-green-200 font-bold text-lg"
-                                    >
-                                        +
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Address */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    {t('addressLabel')} *
-                                </label>
-                                <textarea
-                                    required
-                                    rows={3}
-                                    value={formData.address}
-                                    onChange={e => setFormData({ ...formData, address: e.target.value })}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-green-500 focus:ring-2 focus:ring-green-200 outline-none transition-all resize-none"
-                                    placeholder="Flat No, Building, Street, City - Pincode"
-                                />
-                            </div>
-
-                            {status === 'error' && (
-                                <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg text-sm">
-                                    <AlertCircle size={18} />
-                                    {t('orderError')}
-                                </div>
-                            )}
-
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="w-full py-4 bg-green-700 text-white rounded-xl font-bold hover:bg-green-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 mt-4 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                            >
-                                {loading ? (
-                                    <>
-                                        <Loader2 className="animate-spin" size={20} />
-                                        {t('submitting')}
-                                    </>
-                                ) : (
-                                    t('submitOrder')
-                                )}
-                            </button>
-                        </form>
-                    )}
-                </motion.div>
+  return (
+    <dialog ref={dialog} aria-labelledby="order-title" onCancel={e => {
+      e.preventDefault();
+      if (!busy) onClose();
+    }}>
+      <div className="dialogTitle">
+        <h3 id="order-title">{t('orderTitle')}</h3>
+        <button className="icon" disabled={busy} aria-label={t('close')} onClick={onClose}><X size={20}/></button>
+      </div>
+      {saved ? <div className="receipt" role="status">
+        <CheckCircle size={45}/>
+        <p>{t('orderSuccess')}</p>
+        <small>{t('reference')} · {attempt.current.id.slice(0,8)}</small>
+        <button className="btn" onClick={onClose}>{t('close')}</button>
+      </div> :
+        <form onSubmit={submit}>
+          <fieldset disabled={busy}>
+            <div className="quantity">
+              <strong>{t(product)}</strong>
+              <button type="button" className="icon" aria-label={t('decrease')} disabled={quantity <= 1} onClick={() => setQuantity(quantity-1)}><Minus size={17}/></button>
+              <output aria-label={t('quantityLabel')}>{quantity}</output>
+              <button type="button" className="icon" aria-label={t('increase')} disabled={quantity >= 99} onClick={() => setQuantity(quantity+1)}><Plus size={17}/></button>
             </div>
-        </AnimatePresence>
-    );
+            <label>{t('nameLabel')}<input name="name" autoComplete="name" required maxLength={100}/></label>
+            <label>{t('phoneLabel')}<input name="phone" type="tel" autoComplete="tel" required maxLength={22}/></label>
+            <label>{t('addressLabel')}<textarea name="address" autoComplete="street-address" required maxLength={500} rows={3}/></label>
+            {error && <div role="alert">{t(error)}
+              {error === 'pending' && <small>{t('reference')} · {attempt.current.id.slice(0,8)}</small>}
+              {['pending','unavailable','limited'].includes(error) &&
+                <a href="https://wa.me/918788191082" target="_blank" rel="noreferrer">{t('contactBtn')}</a>}
+            </div>}
+            <button type="submit" className="btn">{busy ? <><LoaderCircle className="animate-spin"/>{t('submitting')}</> : t('submitOrder')}</button>
+          </fieldset>
+        </form>}
+    </dialog>
+  );
 }
